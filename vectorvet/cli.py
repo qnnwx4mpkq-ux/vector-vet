@@ -8,7 +8,7 @@ from typing import Optional
 
 from .core import cosine, dot, euclidean, manhattan, normalize, norm, render_report
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -57,18 +57,12 @@ def main(argv: Optional[list] = None) -> int:
             import json as _json
             query = _parse_vec(args.query)
             vectors = _json.loads(args.vectors)
-            qn = norm(query)
-            scored = []
-            for i, v in enumerate(vectors):
-                if norm(v) == 0 or qn == 0:
-                    continue
-                scored.append((cosine(query, v), i, v))
-            scored.sort(key=lambda t: -t[0])
-            if args.top_k is not None:
-                if args.top_k < 1:
-                    raise ValueError("top-k must be >= 1")
-                scored = scored[:args.top_k]
-            out = [{"index": i, "score": round(s, 6)} for s, i, _ in scored]
+            from .search import topk_cosine
+            k = args.top_k if args.top_k is not None else len(vectors)
+            if k < 1:
+                raise ValueError("top-k must be >= 1")
+            out = [{"index": i, "score": round(sc, 6)}
+                   for i, sc in topk_cosine(query, vectors, k)]
             print(json.dumps(out, indent=2))
             return 0
     except (ValueError, json.JSONDecodeError) as exc:
