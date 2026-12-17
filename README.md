@@ -34,3 +34,9 @@ vectorvet sim --query 1,0 --vectors '[[1,0],[0,1],[0.9,0.1]]' --top-k 2
 - Deterministic top-k ranking with stable tie-breaking.
 
 MIT licensed.
+
+## v0.2 — reusable search helpers
+
+`vectorvet.search.topk_cosine()` and `nearest_euclidean()` extract the ranking logic
+into a tested library API (stable tie-breaking, zero-vector skipping), now used by
+the `sim` command.
